@@ -67,7 +67,7 @@
 
 		<maven.autoPublish>false</maven.autoPublish>
 
-		<dependencyCheck.version>13.0.0</dependencyCheck.version>
+		<dependencyCheck.version>13.1.0</dependencyCheck.version>
         <dependencyCheck.skip>true</dependencyCheck.skip>
 
 	</properties>
