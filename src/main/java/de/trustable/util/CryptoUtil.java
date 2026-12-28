@@ -54,32 +54,34 @@ import java.util.*;
 
 public class CryptoUtil {
 
-  private static final String SERIAL_PADDING_PATTERN = "000000000000000000000";
+	private static final String SERIAL_PADDING_PATTERN = "000000000000000000000";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(CryptoUtil.class);
 	private static final Logger LOGGERContentProtection = LoggerFactory.getLogger(CryptoUtil.class.getName() + ".ContentProtection");
 
 
-    SecureRandom secRandom = new SecureRandom();
-    
-    /**
-     * 
-     */
-    public CryptoUtil(){}
+	SecureRandom secRandom = new SecureRandom();
 
-    
+	/**
+	 *
+	 */
+	public CryptoUtil() {
+	}
+
+
 	/**
 	 * Align a serial number to a default length
+	 *
 	 * @param serial the serial number
 	 * @return the normalized serial number string
 	 */
-	public static String getPaddedSerial(final String serial){
-	
+	public static String getPaddedSerial(final String serial) {
+
 		int len = serial.length();
-		if( len >= SERIAL_PADDING_PATTERN.length() ){
+		if (len >= SERIAL_PADDING_PATTERN.length()) {
 			return serial;
 		}
-		return SERIAL_PADDING_PATTERN.substring(serial.length()) + serial; 
+		return SERIAL_PADDING_PATTERN.substring(serial.length()) + serial;
 	}
 
 	/**
@@ -121,40 +123,41 @@ public class CryptoUtil {
 
 	/**
 	 * convert the usage-bits to a readable string
+	 *
 	 * @param usage the array of bits representing the different bits
 	 * @return descriptive text representing the key usage
 	 */
-	public static String usageAsString( boolean[] usage ){
+	public static String usageAsString(boolean[] usage) {
 
-		if( ( usage == null ) || ( usage.length == 0 ) ){
-			return( "unspecified usage" );
+		if ((usage == null) || (usage.length == 0)) {
+			return ("unspecified usage");
 		}
 
 		String desc = "valid for ";
-		if ( usage[0]) desc += "digitalSignature ";
-		if ( (usage.length > 1) && usage[1]) desc += "nonRepudiation ";
-		if ( (usage.length > 2) && usage[2]) desc += "keyEncipherment ";
-		if ( (usage.length > 3) && usage[3]) desc += "dataEncipherment ";
-		if ( (usage.length > 4) && usage[4]) desc += "keyAgreement ";
-		if ( (usage.length > 5) && usage[5]) desc += "keyCertSign ";
-		if ( (usage.length > 6) && usage[6]) desc += "cRLSign ";
-		if ( (usage.length > 7) && usage[7]) desc += "encipherOnly ";
-		if ( (usage.length > 8) && usage[8]) desc += "decipherOnly ";
+		if (usage[0]) desc += "digitalSignature ";
+		if ((usage.length > 1) && usage[1]) desc += "nonRepudiation ";
+		if ((usage.length > 2) && usage[2]) desc += "keyEncipherment ";
+		if ((usage.length > 3) && usage[3]) desc += "dataEncipherment ";
+		if ((usage.length > 4) && usage[4]) desc += "keyAgreement ";
+		if ((usage.length > 5) && usage[5]) desc += "keyCertSign ";
+		if ((usage.length > 6) && usage[6]) desc += "cRLSign ";
+		if ((usage.length > 7) && usage[7]) desc += "encipherOnly ";
+		if ((usage.length > 8) && usage[8]) desc += "decipherOnly ";
 
 		return (desc);
 	}
 
-	
-	public Pkcs10RequestHolder parseCertificateRequest( final byte[] csr ) throws IOException, GeneralSecurityException {
-		  
+
+	public Pkcs10RequestHolder parseCertificateRequest(final byte[] csr) throws IOException, GeneralSecurityException {
+
 		return parseCertificateRequest(new PKCS10CertificationRequest(csr));
 	}
-	
+
 	public Pkcs10RequestHolder parseCertificateRequest(final PKCS10CertificationRequest p10Request)
 			throws IOException, GeneralSecurityException {
 
 		Pkcs10RequestHolder reqHolder = new Pkcs10RequestHolder();
-		
+
 		reqHolder.setP10Req(p10Request);
 
 		X500Name subject = reqHolder.getP10Req().getSubject();
@@ -166,7 +169,7 @@ public class CryptoUtil {
 
 		String signingAlgorithm = reqHolder.getP10Req().getSignatureAlgorithm().getAlgorithm().getId();
 		AlgorithmInfo algorithmInfo = new AlgorithmInfo(signingAlgorithm);
-		if( PKCSObjectIdentifiers.id_RSASSA_PSS.equals(reqHolder.getP10Req().getSignatureAlgorithm().getAlgorithm()) ) {
+		if (PKCSObjectIdentifiers.id_RSASSA_PSS.equals(reqHolder.getP10Req().getSignatureAlgorithm().getAlgorithm())) {
 			RSASSAPSSparams rsassapssParams = RSASSAPSSparams.getInstance(reqHolder.getP10Req().getSignatureAlgorithm().getParameters());
 			LOGGER.info("rsassapsSparams : " + rsassapssParams.getHashAlgorithm().getAlgorithm().getId());
 			algorithmInfo = new AlgorithmInfo(rsassapssParams);
@@ -203,7 +206,7 @@ public class CryptoUtil {
 
 			reqHolder.setCSRValid(reqHolder.getP10Req().isSignatureValid(contentVerifierProvider));
 
-			LOGGER.info("p10Request.getSignature() : \n" + Base64.toBase64String( p10Request.getSignature()));
+			LOGGER.info("p10Request.getSignature() : \n" + Base64.toBase64String(p10Request.getSignature()));
 
 			LOGGER.info("SubjectPublicKeyInfo().getAlgorithm() : " + p10Request.getSubjectPublicKeyInfo().getAlgorithm().getAlgorithm().getId());
 
@@ -232,89 +235,89 @@ public class CryptoUtil {
 	}
 
 
-  /**
-   * 
-   * @param p10Req a structure containing the CSR details
-   * @return the public key requesting to be signed
-   * @throws IOException problem parsing the csr
-   * @throws GeneralSecurityException some security problem occurred
-   */
-    public PublicKey getPublicKeyFromCSR(PKCS10CertificationRequest p10Req) throws IOException, GeneralSecurityException {
+	/**
+	 *
+	 * @param p10Req a structure containing the CSR details
+	 * @return the public key requesting to be signed
+	 * @throws IOException              problem parsing the csr
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public PublicKey getPublicKeyFromCSR(PKCS10CertificationRequest p10Req) throws IOException, GeneralSecurityException {
 		PublicKey publicKey;
 		SubjectPublicKeyInfo subjectPKInfo = p10Req.getSubjectPublicKeyInfo();
 
 		try {
-		  X509EncodedKeySpec xspec =
-			  new X509EncodedKeySpec(new DERBitString(subjectPKInfo).getBytes());
-		  AlgorithmIdentifier keyAlg = subjectPKInfo.getAlgorithm();
-		  publicKey = KeyFactory.getInstance(keyAlg.getAlgorithm().getId(), "BC").generatePublic(xspec);
+			X509EncodedKeySpec xspec =
+					new X509EncodedKeySpec(new DERBitString(subjectPKInfo).getBytes());
+			AlgorithmIdentifier keyAlg = subjectPKInfo.getAlgorithm();
+			publicKey = KeyFactory.getInstance(keyAlg.getAlgorithm().getId(), "BC").generatePublic(xspec);
 		} catch (InvalidKeySpecException e) {
-		  LOGGER.info("retrieving public key from CSR failed", e);
-		  throw new GeneralSecurityException("error retrieving public key from CSR: " + e.getMessage());
+			LOGGER.info("retrieving public key from CSR failed", e);
+			throw new GeneralSecurityException("error retrieving public key from CSR: " + e.getMessage());
 		} catch (NoSuchAlgorithmException e) {
-		  LOGGER.info("algorithm of CSR unknown", e);
-		  throw new GeneralSecurityException("algorithm of CSR unknown: " + e.getMessage());
+			LOGGER.info("algorithm of CSR unknown", e);
+			throw new GeneralSecurityException("algorithm of CSR unknown: " + e.getMessage());
 		}
 		return publicKey;
-  	}
+	}
 
-  /**
-   *
-   * @param req a structure containing the CSR details
-   * @return a PEM encoded CSR
-   * @throws IOException problem parsing the CSR
-   */
-  public static String pkcs10RequestToPem( PKCS10CertificationRequest req) throws IOException{
-    
-    StringWriter stringWriter = new StringWriter();
-    JcaPEMWriter pemWriter = new JcaPEMWriter(stringWriter);
-      pemWriter.writeObject(req);
-      pemWriter.close();
-      
-      return stringWriter.toString();
-  }
+	/**
+	 *
+	 * @param req a structure containing the CSR details
+	 * @return a PEM encoded CSR
+	 * @throws IOException problem parsing the CSR
+	 */
+	public static String pkcs10RequestToPem(PKCS10CertificationRequest req) throws IOException {
 
-  /**
-   *
-   * @param cert a certificate object
-   * @return a PEM encoded certificate
-   * @throws IOException problem serializing the certificate
-   */
-  public String x509CertToPem( X509Certificate cert) throws IOException{
-    
-    StringWriter stringWriter = new StringWriter();
-    JcaPEMWriter pemWriter = new JcaPEMWriter(stringWriter);
-      pemWriter.writeObject(cert);
-      pemWriter.close();
-      
-      return stringWriter.toString();
-  }
+		StringWriter stringWriter = new StringWriter();
+		JcaPEMWriter pemWriter = new JcaPEMWriter(stringWriter);
+		pemWriter.writeObject(req);
+		pemWriter.close();
 
-  /**
-   *
-   * @param pk a public key object
-   * @return a PEM encoded public key
-   * @throws IOException problem serializing the public key
-   */
-  public String publicKeyToPem(PublicKey pk) throws IOException{
-    
-    StringWriter stringWriter = new StringWriter();
-    JcaPEMWriter pemWriter = new JcaPEMWriter(stringWriter);
-      pemWriter.writeObject(pk);
-      pemWriter.close();
-      
-      return stringWriter.toString();
-  }
+		return stringWriter.toString();
+	}
+
+	/**
+	 *
+	 * @param cert a certificate object
+	 * @return a PEM encoded certificate
+	 * @throws IOException problem serializing the certificate
+	 */
+	public String x509CertToPem(X509Certificate cert) throws IOException {
+
+		StringWriter stringWriter = new StringWriter();
+		JcaPEMWriter pemWriter = new JcaPEMWriter(stringWriter);
+		pemWriter.writeObject(cert);
+		pemWriter.close();
+
+		return stringWriter.toString();
+	}
+
+	/**
+	 *
+	 * @param pk a public key object
+	 * @return a PEM encoded public key
+	 * @throws IOException problem serializing the public key
+	 */
+	public String publicKeyToPem(PublicKey pk) throws IOException {
+
+		StringWriter stringWriter = new StringWriter();
+		JcaPEMWriter pemWriter = new JcaPEMWriter(stringWriter);
+		pemWriter.writeObject(pk);
+		pemWriter.close();
+
+		return stringWriter.toString();
+	}
 
 	/**
 	 * parse a PEM encoded csr, verify it and return the P10 request holder
 	 *
 	 * @param csr a certificate signing request as base64 string
 	 * @return a holder object containing the CSR details
-	 * @throws IOException problem parsing the csr
+	 * @throws IOException              problem parsing the csr
 	 * @throws GeneralSecurityException some security problem occurred
 	 */
-	public Pkcs10RequestHolder parseCertificateRequest( final String csr ) throws IOException, GeneralSecurityException{
+	public Pkcs10RequestHolder parseCertificateRequest(final String csr) throws IOException, GeneralSecurityException {
 
 		return parseCertificateRequest(convertPemToPKCS10CertificationRequest(csr));
 	}
@@ -327,110 +330,110 @@ public class CryptoUtil {
 	 * @return an object containing the CSR
 	 * @throws GeneralSecurityException some security problem occurred
 	 */
-  	public PKCS10CertificationRequest convertPemToPKCS10CertificationRequest(final String pem) throws GeneralSecurityException {
+	public PKCS10CertificationRequest convertPemToPKCS10CertificationRequest(final String pem) throws GeneralSecurityException {
 
-        PKCS10CertificationRequest csr;
-        ByteArrayInputStream pemStream;
+		PKCS10CertificationRequest csr;
+		ByteArrayInputStream pemStream;
 		pemStream = new ByteArrayInputStream(pem.getBytes(StandardCharsets.UTF_8));
 
 		Reader pemReader = new InputStreamReader(pemStream);
-        PEMParser pemParser = new PEMParser(pemReader);
+		PEMParser pemParser = new PEMParser(pemReader);
 
-        try {
-            Object parsedObj = pemParser.readObject();
+		try {
+			Object parsedObj = pemParser.readObject();
 
-            if( parsedObj == null ){
-                throw new GeneralSecurityException("Parsing of CSR failed! Not PEM encoded?");
-            }
-            
+			if (parsedObj == null) {
+				throw new GeneralSecurityException("Parsing of CSR failed! Not PEM encoded?");
+			}
+
 //            LOGGER.debug("PemParser returned: " + parsedObj);
-            
-            if (parsedObj instanceof PKCS10CertificationRequest) {
-                csr = (PKCS10CertificationRequest) parsedObj;
-            }else{
+
+			if (parsedObj instanceof PKCS10CertificationRequest) {
+				csr = (PKCS10CertificationRequest) parsedObj;
+			} else {
 				throw new GeneralSecurityException("Parsing of CSR failed! Unexpected content of type: " + parsedObj.getClass().getName());
 			}
-        } catch (IOException ex) {
-          	LOGGER.error("IOException, convertPemToPublicKey", ex);
-      		throw new GeneralSecurityException("Parsing of CSR failed! Not PEM encoded?");
-        }finally{
-            try {
-        	    pemParser.close();
-      		} catch (IOException e) {
-                // just ignore
-                LOGGER.debug("IOException on close()", e);
-            }
-        }
+		} catch (IOException ex) {
+			LOGGER.error("IOException, convertPemToPublicKey", ex);
+			throw new GeneralSecurityException("Parsing of CSR failed! Not PEM encoded?");
+		} finally {
+			try {
+				pemParser.close();
+			} catch (IOException e) {
+				// just ignore
+				LOGGER.debug("IOException on close()", e);
+			}
+		}
 
-        return csr;
-    }
-
-
-  /**
-   *
-   * @param pem a PEM encoded public key
-   * @return  a public key object
-   * @throws GeneralSecurityException some security problem occurred
-   */
-  public PublicKey convertPemToPublicKey (final String pem) throws GeneralSecurityException {
-    
-    PublicKey pubKey = null;
-        ByteArrayInputStream pemStream;
-	  pemStream = new ByteArrayInputStream(pem.getBytes(StandardCharsets.UTF_8));
-
-	  Reader pemReader = new InputStreamReader(pemStream);
-        PEMParser pemParser = new PEMParser(pemReader);
-
-        try {
-            Object parsedObj = pemParser.readObject();
-
-            if( parsedObj == null ){
-                throw new GeneralSecurityException("Parsing of PublicKey failed! Not PEM encoded?");
-            }
-            
-//            LOGGER.info("PemParser returned: " + parsedObj);
-            
-            if (parsedObj instanceof PublicKey ) {
-                pubKey = (PublicKey) parsedObj;
-            }
-        } catch (IOException ex) {
-            LOGGER.error("IOException, convertPemToPublicKey", ex);
-            throw new GeneralSecurityException("Parsing of PublicKey  failed! Not PEM encoded?");
-        }finally{
-            try {
-                pemParser.close();
-            } catch (IOException e) {
-                // just ignore
-                LOGGER.debug("IOException on close()", e);
-            }
-        }
-
-        return pubKey;
-    }
-
-  
-  /**
-   *
-   * @param pem a PEM encoded certificate
-   * @return a certificate details holder object
-   * @throws GeneralSecurityException some security problem occurred
-   */
-  public X509CertificateHolder convertPemToCertificateHolder (final String pem) throws GeneralSecurityException {
-	  
-	X509Certificate x509Cert = convertPemToCertificate (pem);
-	try {
-		return new X509CertificateHolder(x509Cert.getEncoded());
-	} catch (IOException e) {
-		throw new GeneralSecurityException(e);
+		return csr;
 	}
-	
-  }
-  
+
+
 	/**
 	 *
-     * @param pem a PEM encoded certificate
-     * @return a X509 certificate
-     * @throws GeneralSecurityException some security problem occurred
+	 * @param pem a PEM encoded public key
+	 * @return a public key object
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public PublicKey convertPemToPublicKey(final String pem) throws GeneralSecurityException {
+
+		PublicKey pubKey = null;
+		ByteArrayInputStream pemStream;
+		pemStream = new ByteArrayInputStream(pem.getBytes(StandardCharsets.UTF_8));
+
+		Reader pemReader = new InputStreamReader(pemStream);
+		PEMParser pemParser = new PEMParser(pemReader);
+
+		try {
+			Object parsedObj = pemParser.readObject();
+
+			if (parsedObj == null) {
+				throw new GeneralSecurityException("Parsing of PublicKey failed! Not PEM encoded?");
+			}
+
+//            LOGGER.info("PemParser returned: " + parsedObj);
+
+			if (parsedObj instanceof PublicKey) {
+				pubKey = (PublicKey) parsedObj;
+			}
+		} catch (IOException ex) {
+			LOGGER.error("IOException, convertPemToPublicKey", ex);
+			throw new GeneralSecurityException("Parsing of PublicKey  failed! Not PEM encoded?");
+		} finally {
+			try {
+				pemParser.close();
+			} catch (IOException e) {
+				// just ignore
+				LOGGER.debug("IOException on close()", e);
+			}
+		}
+
+		return pubKey;
+	}
+
+
+	/**
+	 *
+	 * @param pem a PEM encoded certificate
+	 * @return a certificate details holder object
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public X509CertificateHolder convertPemToCertificateHolder(final String pem) throws GeneralSecurityException {
+
+		X509Certificate x509Cert = convertPemToCertificate(pem);
+		try {
+			return new X509CertificateHolder(x509Cert.getEncoded());
+		} catch (IOException e) {
+			throw new GeneralSecurityException(e);
+		}
+
+	}
+
+	/**
+	 *
+	 * @param pem a PEM encoded certificate
+	 * @return a X509 certificate
+	 * @throws GeneralSecurityException some security problem occurred
 	 */
 	public static X509Certificate convertPemToCertificate(final String pem)
 			throws GeneralSecurityException {
@@ -479,9 +482,9 @@ public class CryptoUtil {
 
 	/**
 	 *
-     * @param pem a PEM encoded private key
-     * @return a private key object
-     * @throws GeneralSecurityException some security problem occurred
+	 * @param pem a PEM encoded private key
+	 * @return a private key object
+	 * @throws GeneralSecurityException some security problem occurred
 	 */
 	public PrivateKey convertPemToPrivateKey(final String pem)
 			throws GeneralSecurityException {
@@ -529,80 +532,80 @@ public class CryptoUtil {
 	}
 
 	/**
-   * 
-   * @param ba a byte array containg an ASN.1 object
-   * @return the basic ASN.1 object
-   * @throws IOException problem parsing the ASN.1 structure
-   */
-    public ASN1Primitive getDERObject(byte[] ba) throws IOException {
+	 *
+	 * @param ba a byte array containg an ASN.1 object
+	 * @return the basic ASN.1 object
+	 * @throws IOException problem parsing the ASN.1 structure
+	 */
+	public ASN1Primitive getDERObject(byte[] ba) throws IOException {
 		try (ASN1InputStream ins = new ASN1InputStream(ba)) {
 			return ins.readObject();
 		}
-    }
-  
-  public String getHashAsBase64( byte[] content ) throws GeneralSecurityException{
-    MessageDigest md = MessageDigest.getInstance("SHA-256");
-    md.update(content); 
-    byte[] digest = md.digest();
-    return( Base64.toBase64String(digest));
-  }
-  
-  /**
-   * build a sample csr 
-   * 
-   * @param subject the subject of the certificate
-   * @param pubKey the public ky to be signed
-   * @param priKey the corresponding private key
-   * @param password the PKCS#10 password
-   * @return PEM encoded CSR
-   * @throws IOException problem creating the csr
-   * @throws GeneralSecurityException some security problem occurred
-   */
-    public static String getCsrAsPEM(X500Principal subject,
-            PublicKey pubKey, 
-            PrivateKey priKey, 
-            char[] password)
-            throws GeneralSecurityException, IOException {
-      
-        PKCS10CertificationRequest req = getCsr(subject,
-                pubKey, 
-                priKey, 
-                password);
-        
-      return pkcs10RequestToPem(req);
+	}
 
-    }
+	public String getHashAsBase64(byte[] content) throws GeneralSecurityException {
+		MessageDigest md = MessageDigest.getInstance("SHA-256");
+		md.update(content);
+		byte[] digest = md.digest();
+		return (Base64.toBase64String(digest));
+	}
 
-    /**
-     *
-     * @param subject the subject of the certificate as X500Principal
-     * @param pubKey the public ky to be signed
-     * @param priKey the corresponding private key
-     * @param password the PKCS#10 password
-     * @return CSR content as PKCS#10 object
-     * @throws IOException problem creating the csr
-     * @throws GeneralSecurityException some security problem occurred
-     */
-    public static PKCS10CertificationRequest getCsr(X500Principal subject,
-            PublicKey pubKey, 
-            PrivateKey priKey, 
-            char[] password)
-            throws GeneralSecurityException, IOException {
-    	
-    	return getCsr(subject,pubKey, priKey, password,null, null);
-    }
+	/**
+	 * build a sample csr
+	 *
+	 * @param subject  the subject of the certificate
+	 * @param pubKey   the public ky to be signed
+	 * @param priKey   the corresponding private key
+	 * @param password the PKCS#10 password
+	 * @return PEM encoded CSR
+	 * @throws IOException              problem creating the csr
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public static String getCsrAsPEM(X500Principal subject,
+									 PublicKey pubKey,
+									 PrivateKey priKey,
+									 char[] password)
+			throws GeneralSecurityException, IOException {
 
-    /**
-     *
-     * @param subject the subject of the certificate as X500Principal
-     * @param pubKey the public ky to be signed
-     * @param priKey the corresponding private key
-     * @param password the PKCS#10 password
-     * @param extensions a list of attributes
-     * @return CSR content as PKCS#10 object
-     * @throws IOException problem creating the csr
-     * @throws GeneralSecurityException some security problem occurred
-     */
+		PKCS10CertificationRequest req = getCsr(subject,
+				pubKey,
+				priKey,
+				password);
+
+		return pkcs10RequestToPem(req);
+
+	}
+
+	/**
+	 *
+	 * @param subject  the subject of the certificate as X500Principal
+	 * @param pubKey   the public ky to be signed
+	 * @param priKey   the corresponding private key
+	 * @param password the PKCS#10 password
+	 * @return CSR content as PKCS#10 object
+	 * @throws IOException              problem creating the csr
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public static PKCS10CertificationRequest getCsr(X500Principal subject,
+													PublicKey pubKey,
+													PrivateKey priKey,
+													char[] password)
+			throws GeneralSecurityException, IOException {
+
+		return getCsr(subject, pubKey, priKey, password, null, null);
+	}
+
+	/**
+	 *
+	 * @param subject    the subject of the certificate as X500Principal
+	 * @param pubKey     the public ky to be signed
+	 * @param priKey     the corresponding private key
+	 * @param password   the PKCS#10 password
+	 * @param extensions a list of attributes
+	 * @return CSR content as PKCS#10 object
+	 * @throws IOException              problem creating the csr
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
 	public static PKCS10CertificationRequest getCsr(X500Principal subject,
 													PublicKey pubKey,
 													PrivateKey priKey,
@@ -610,19 +613,19 @@ public class CryptoUtil {
 													List<Map<String, Object>> extensions)
 			throws GeneralSecurityException, IOException {
 
-		return getCsr(subject,pubKey, priKey, password,extensions, null);
+		return getCsr(subject, pubKey, priKey, password, extensions, null);
 	}
 
 	/**
 	 *
-	 * @param subject the subject of the certificate as X500Principal
-	 * @param pubKey the public ky to be signed
-	 * @param priKey the corresponding private key
-	 * @param password the PKCS#10 password
+	 * @param subject    the subject of the certificate as X500Principal
+	 * @param pubKey     the public ky to be signed
+	 * @param priKey     the corresponding private key
+	 * @param password   the PKCS#10 password
 	 * @param extensions a list of attributes
-	 * @param sanArray list of SANs
+	 * @param sanArray   list of SANs
 	 * @return CSR content as PKCS#10 object
-	 * @throws IOException problem creating the csr
+	 * @throws IOException              problem creating the csr
 	 * @throws GeneralSecurityException some security problem occurred
 	 */
 	public static PKCS10CertificationRequest getCsr(X500Principal subject,
@@ -633,331 +636,359 @@ public class CryptoUtil {
 													GeneralName[] sanArray)
 			throws GeneralSecurityException, IOException {
 
-		return getCsr(subject,pubKey, priKey, password,extensions, sanArray, "SHA256WithRSAEncryption");
+		return getCsr(subject, pubKey, priKey, password, extensions, sanArray, "SHA256WithRSAEncryption");
 	}
 
-    /**
-     *
-     * @param subject the subject of the certificate as X500Principal
-     * @param pubKey the public ky to be signed
-     * @param priKey the corresponding private key
-     * @param password the PKCS#10 password
-     * @param extensions a list of attributes
-	 * @param sanArray list of SANs
+	/**
+	 *
+	 * @param subject              the subject of the certificate as X500Principal
+	 * @param pubKey               the public ky to be signed
+	 * @param priKey               the corresponding private key
+	 * @param password             the PKCS#10 password
+	 * @param extensions           a list of attributes
+	 * @param sanArray             list of SANs
 	 * @param signingAlgorithmName Name of the signing algorithm to be used
-     * @return CSR content as PKCS#10 object
-     * @throws IOException problem creating the csr
-     * @throws GeneralSecurityException some security problem occurred
-     */
-    public static PKCS10CertificationRequest getCsr(X500Principal subject,
-                PublicKey pubKey, 
-                PrivateKey priKey, 
-                char[] password,
-                List<Map<String, Object>> extensions,
-                GeneralName[] sanArray,
-				String signingAlgorithmName)
-                throws GeneralSecurityException, IOException {
-      
-        SubjectPublicKeyInfo pkInfo = SubjectPublicKeyInfo.getInstance(pubKey
-                .getEncoded());
+	 * @return CSR content as PKCS#10 object
+	 * @throws IOException              problem creating the csr
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public static PKCS10CertificationRequest getCsr(X500Principal subject,
+													PublicKey pubKey,
+													PrivateKey priKey,
+													char[] password,
+													List<Map<String, Object>> extensions,
+													GeneralName[] sanArray,
+													String signingAlgorithmName)
+			throws GeneralSecurityException, IOException {
 
-        JcaContentSignerBuilder signerBuilder = new JcaContentSignerBuilder(signingAlgorithmName);
-        ContentSigner signer;
-        try {
-            signer = signerBuilder.build(priKey);
-        } catch (OperatorCreationException e) {
+		return getCsr(subject,
+				pubKey,
+				priKey,
+				password,
+				extensions,
+				sanArray,
+				new JcaContentSignerBuilder(signingAlgorithmName));
+	}
+
+	/**
+	 *
+	 * @param subject       the subject of the certificate as X500Principal
+	 * @param pubKey        the public ky to be signed
+	 * @param priKey        the corresponding private key
+	 * @param password      the PKCS#10 password
+	 * @param extensions    a list of attributes
+	 * @param sanArray      list of SANs
+	 * @param signerBuilder builder for signing algorithm
+	 * @return CSR content as PKCS#10 object
+	 * @throws IOException              problem creating the csr
+	 * @throws GeneralSecurityException some security problem occurred
+	 */
+	public static PKCS10CertificationRequest getCsr(X500Principal subject,
+													PublicKey pubKey,
+													PrivateKey priKey,
+													char[] password,
+													List<Map<String, Object>> extensions,
+													GeneralName[] sanArray,
+													JcaContentSignerBuilder signerBuilder)
+			throws GeneralSecurityException, IOException {
+
+		SubjectPublicKeyInfo pkInfo = SubjectPublicKeyInfo.getInstance(pubKey.getEncoded());
+
+		ContentSigner signer;
+		try {
+			signer = signerBuilder.build(priKey);
+		} catch (OperatorCreationException e) {
 			throw new IOException(e);
-        }
+		}
 
-        PKCS10CertificationRequestBuilder builder = new PKCS10CertificationRequestBuilder(
-                X500Name.getInstance(subject.getEncoded()), pkInfo);
-        if( password != null) {
-	        DERPrintableString cpSet = new DERPrintableString(new String(password));
-	        builder.addAttribute(PKCSObjectIdentifiers.pkcs_9_at_challengePassword, cpSet);
-        }
-        
-        if ((extensions != null) && (extensions.size() > 0)) {
-            Extensions parsedExts = ExtensionsUtils.getExtensionsObjFromMap(extensions);
-            builder.addAttribute(PKCSObjectIdentifiers.pkcs_9_at_extensionRequest, parsedExts);
-        }
+		PKCS10CertificationRequestBuilder builder = new PKCS10CertificationRequestBuilder(
+				X500Name.getInstance(subject.getEncoded()), pkInfo);
+		if (password != null) {
+			DERPrintableString cpSet = new DERPrintableString(new String(password));
+			builder.addAttribute(PKCSObjectIdentifiers.pkcs_9_at_challengePassword, cpSet);
+		}
 
-        if( sanArray != null && (sanArray.length > 0) ){
+		if ((extensions != null) && (extensions.size() > 0)) {
+			Extensions parsedExts = ExtensionsUtils.getExtensionsObjFromMap(extensions);
+			builder.addAttribute(PKCSObjectIdentifiers.pkcs_9_at_extensionRequest, parsedExts);
+		}
+
+		if (sanArray != null && (sanArray.length > 0)) {
 			ExtensionsGenerator extensionsGenerator = new ExtensionsGenerator();
-            GeneralNames subjectAltNames = new GeneralNames(sanArray);
-            extensionsGenerator.addExtension(Extension.subjectAlternativeName, false, subjectAltNames);
-            LOGGER.debug("added #{} sans", sanArray.length);
+			GeneralNames subjectAltNames = new GeneralNames(sanArray);
+			extensionsGenerator.addExtension(Extension.subjectAlternativeName, false, subjectAltNames);
+			LOGGER.debug("added #{} sans", sanArray.length);
 
-            for(GeneralName gn: sanArray) {
-                LOGGER.debug("san :" + gn);
-            }
+			for (GeneralName gn : sanArray) {
+				LOGGER.debug("san :" + gn);
+			}
 			builder.addAttribute(PKCSObjectIdentifiers.pkcs_9_at_extensionRequest, extensionsGenerator.generate());
-        }
-        
+		}
 
-        return builder.build(signer);
 
-    }
+		return builder.build(signer);
 
-  /**
-   * Build a descriptive text for certificate
-   *
-   * @param x509Certificate X509Certificate
-   * @return String describing the certificate
-   */
-  public String getDescription(X509Certificate x509Certificate) {
+	}
 
-    String subject = "noSubject";
-    String issuer = "noIssuer";
-    String serial = "noSerial";
+	/**
+	 * Build a descriptive text for certificate
+	 *
+	 * @param x509Certificate X509Certificate
+	 * @return String describing the certificate
+	 */
+	public String getDescription(X509Certificate x509Certificate) {
 
-    if (x509Certificate != null) {
-      if (x509Certificate.getSubjectDN() != null) {
-        subject = x509Certificate.getSubjectDN().getName();
-      }
-      if (x509Certificate.getIssuerDN() != null) {
-        issuer = x509Certificate.getIssuerDN().getName();
-      }
-      serial = String.valueOf(x509Certificate.getSerialNumber());
-    }
+		String subject = "noSubject";
+		String issuer = "noIssuer";
+		String serial = "noSerial";
 
-    if (subject == null || subject.length() == 0) {
-      return issuer + " / #" + serial;
-    }
-    return subject + " (#" + serial + ")";
-  }
+		if (x509Certificate != null) {
+			if (x509Certificate.getSubjectDN() != null) {
+				subject = x509Certificate.getSubjectDN().getName();
+			}
+			if (x509Certificate.getIssuerDN() != null) {
+				issuer = x509Certificate.getIssuerDN().getName();
+			}
+			serial = String.valueOf(x509Certificate.getSerialNumber());
+		}
 
-    /**
-     *
-     * @param revocationReasonStr a string describing the revocation reason
-     * @return CRL reason object
-     */
-  public CRLReason crlReasonFromString(final String revocationReasonStr) {
+		if (subject == null || subject.length() == 0) {
+			return issuer + " / #" + serial;
+		}
+		return subject + " (#" + serial + ")";
+	}
 
-    int revReason = CRLReason.unspecified;
-    try {
-      revReason = Integer.parseInt(revocationReasonStr);
-    } catch (NumberFormatException nfe) {
+	/**
+	 *
+	 * @param revocationReasonStr a string describing the revocation reason
+	 * @return CRL reason object
+	 */
+	public CRLReason crlReasonFromString(final String revocationReasonStr) {
+
+		int revReason = CRLReason.unspecified;
+		try {
+			revReason = Integer.parseInt(revocationReasonStr);
+		} catch (NumberFormatException nfe) {
 
 //		LOGGER.info("crlReasonFromString for '" + revocationReasonStr + "'", nfe);
 
-      if ("keyCompromise".equalsIgnoreCase(revocationReasonStr)) {
-        revReason = CRLReason.keyCompromise;
-      } else if ("cACompromise".equalsIgnoreCase(revocationReasonStr)) {
-        revReason = CRLReason.cACompromise;
-      } else if ("affiliationChanged".equalsIgnoreCase(revocationReasonStr)) {
-        revReason = CRLReason.affiliationChanged;
-      } else if ("superseded".equalsIgnoreCase(revocationReasonStr)) {
-        revReason = CRLReason.superseded;
-      } else if ("cessationOfOperation".equalsIgnoreCase(revocationReasonStr)) {
-        revReason = CRLReason.cessationOfOperation;
-      } else if ("privilegeWithdrawn".equalsIgnoreCase(revocationReasonStr)) {
-        revReason = CRLReason.privilegeWithdrawn;
-      } else if ("aACompromise".equalsIgnoreCase(revocationReasonStr)) {
-          revReason = CRLReason.aACompromise;
-      } else if ("certificateHold".equalsIgnoreCase(revocationReasonStr)) {
-          revReason = CRLReason.certificateHold;
-      } else if ("removeFromCRL".equalsIgnoreCase(revocationReasonStr)) {
-          revReason = CRLReason.removeFromCRL;
-      }
-    }
-    return CRLReason.lookup(revReason);
-  }
-
-    /**
-     *
-     * @param crlReason a CRL reason object to be stringified
-     * @return a string describing the revocation reason
-     */
-  public String crlReasonAsString(final CRLReason crlReason) {
-
-    switch( crlReason.getValue().intValue() ){
-    case CRLReason.keyCompromise:
-      return "keyCompromise";
-    case CRLReason.cACompromise:
-      return "cACompromise";
-    case CRLReason.affiliationChanged:
-      return "affiliationChanged";
-    case CRLReason.superseded:
-      return "superseded";
-    case CRLReason.cessationOfOperation:
-      return "cessationOfOperation";
-    case CRLReason.privilegeWithdrawn:
-      return "privilegeWithdrawn";
-    case CRLReason.aACompromise:
-        return "aACompromise";
-    case CRLReason.certificateHold:
-        return "certificateHold";
-    case CRLReason.removeFromCRL:
-        return "removeFromCRL";
-    default:
-      return "unspecified";
-    }      
-  }
-
-    /**
-     *
-     * @param in an input string
-     * @param maxLength the maximum length
-     * @return the truncated string
-     */
-    public static String limitLength( String in , int maxLength ){
-    	if(in == null){
-    		return "";
+			if ("keyCompromise".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.keyCompromise;
+			} else if ("cACompromise".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.cACompromise;
+			} else if ("affiliationChanged".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.affiliationChanged;
+			} else if ("superseded".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.superseded;
+			} else if ("cessationOfOperation".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.cessationOfOperation;
+			} else if ("privilegeWithdrawn".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.privilegeWithdrawn;
+			} else if ("aACompromise".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.aACompromise;
+			} else if ("certificateHold".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.certificateHold;
+			} else if ("removeFromCRL".equalsIgnoreCase(revocationReasonStr)) {
+				revReason = CRLReason.removeFromCRL;
+			}
 		}
-      	int len = Math.min(in.length(), maxLength);
-      	return in.substring( 0, len );
-    }
+		return CRLReason.lookup(revReason);
+	}
 
+	/**
+	 *
+	 * @param crlReason a CRL reason object to be stringified
+	 * @return a string describing the revocation reason
+	 */
+	public String crlReasonAsString(final CRLReason crlReason) {
 
-    /**
-     * find or calculate an SKI from a certificate
-     *  
-     * @param x509Cert the x509 certificate
-     * 
-     * @return the subject key identifier object
-     * 
-     * @throws NoSuchAlgorithmException X509 extension problem
-     */
-    	public static SubjectKeyIdentifier[] getSKI( final X509Certificate x509Cert ) throws NoSuchAlgorithmException
-        {
-
-    		SubjectKeyIdentifier[] skiArr = new SubjectKeyIdentifier[2];
-    		
-    		JcaX509ExtensionUtils util = new JcaX509ExtensionUtils();
-    		
-    		SubjectKeyIdentifier skiCalculated = util.createSubjectKeyIdentifier(x509Cert.getPublicKey());
-    		skiArr[0] = skiCalculated;
-    		
-    		SubjectKeyIdentifier skiTruncated = util.createTruncatedSubjectKeyIdentifier(x509Cert.getPublicKey());
-    		skiArr[1] = skiTruncated;
-    		
-    		return( skiArr );
-    	}
-
-    	public String getSHA256DigestAsString(byte[] bInArr) throws NoSuchAlgorithmException {
-    		return Base64.toBase64String(getSHA256Digest(bInArr));
-    	}
-    	
-   		public byte[] getSHA256Digest(byte[] bInArr) throws NoSuchAlgorithmException {
-
-			MessageDigest md = MessageDigest.getInstance("SHA-256");
-	
-			md.update(bInArr);
-			return md.digest();
+		switch (crlReason.getValue().intValue()) {
+			case CRLReason.keyCompromise:
+				return "keyCompromise";
+			case CRLReason.cACompromise:
+				return "cACompromise";
+			case CRLReason.affiliationChanged:
+				return "affiliationChanged";
+			case CRLReason.superseded:
+				return "superseded";
+			case CRLReason.cessationOfOperation:
+				return "cessationOfOperation";
+			case CRLReason.privilegeWithdrawn:
+				return "privilegeWithdrawn";
+			case CRLReason.aACompromise:
+				return "aACompromise";
+			case CRLReason.certificateHold:
+				return "certificateHold";
+			case CRLReason.removeFromCRL:
+				return "removeFromCRL";
+			default:
+				return "unspecified";
 		}
-    	
-    /* ######################################################################
-     * 
-     * CMP Section
-     * 
-     * ######################################################################
-     */
-    public ProtectedPKIMessageBuilder getPKIBuilder(final X500Name recipientDN, final X500Name senderDN) {
-        
-        long millis = System.currentTimeMillis();
-        
-        // senderNonce
-        byte[] senderNonce = ("nonce" + millis).getBytes();
-        // TransactionId
-        byte[] transactionId = ("transactionId" + millis).getBytes();
-        byte[] keyId = ("keyId" + millis).getBytes();
-        
-        return getPKIBuilder(recipientDN, senderDN,
-        		senderNonce,
-        		null,
-        		transactionId,
-        		keyId,
-        		null);
-    }
+	}
 
-    /**
-     * 
-     * @param recipientDN the recipient of the message
-     * @param senderDN the sender of the message
-     * @param pkiHeader the message header
-     * @return a builder for a ProtectedPKIMessage
-     */
-    public ProtectedPKIMessageBuilder getPKIResponseBuilder(final X500Name recipientDN, final X500Name senderDN, final PKIHeader pkiHeader) {
+	/**
+	 *
+	 * @param in        an input string
+	 * @param maxLength the maximum length
+	 * @return the truncated string
+	 */
+	public static String limitLength(String in, int maxLength) {
+		if (in == null) {
+			return "";
+		}
+		int len = Math.min(in.length(), maxLength);
+		return in.substring(0, len);
+	}
 
-        byte[] senderNonce = null;
-        if( pkiHeader.getSenderNonce() != null){
-        	senderNonce = pkiHeader.getSenderNonce().getOctets();
-        }
-        
-        byte[] transactionId = null;
-        if( pkiHeader.getTransactionID() != null){
-        	transactionId = pkiHeader.getTransactionID().getOctets();
-        }
-        
-        byte[] keyId = null;
-        if( pkiHeader.getRecipKID() != null){
-        	keyId = pkiHeader.getRecipKID().getOctets();
-        }
 
-        return getPKIBuilder(recipientDN, senderDN,
-        		null,
-        		senderNonce,
-        		transactionId,
-        		null,
-        		keyId);
-    }
+	/**
+	 * find or calculate an SKI from a certificate
+	 *
+	 * @param x509Cert the x509 certificate
+	 * @return the subject key identifier object
+	 * @throws NoSuchAlgorithmException X509 extension problem
+	 */
+	public static SubjectKeyIdentifier[] getSKI(final X509Certificate x509Cert) throws NoSuchAlgorithmException {
 
-    public ProtectedPKIMessageBuilder getPKIBuilder(final X500Name recipientDN, final X500Name senderDN,
-    		final byte[] senderNonce,
-    		final byte[] recipNonce,
-    		final byte[] transactionId,
-    		final byte[] keyId,
-    		final byte[] recipKeyId) {
-        
-        // Message protection and final message
-        GeneralName sender = new GeneralName(senderDN);
-        GeneralName recipient = new GeneralName(recipientDN);
-        ProtectedPKIMessageBuilder pbuilder = new ProtectedPKIMessageBuilder(sender, recipient);
-        pbuilder.setMessageTime(new Date());
-      
-        if( senderNonce != null){
-	        // senderNonce
-	        pbuilder.setSenderNonce(senderNonce);
-        }
-      
-        if( recipNonce != null){
-	        // recipNonce
-	        pbuilder.setRecipNonce(recipNonce);
-        }
-      
-        if( transactionId != null){
-        	pbuilder.setTransactionID(transactionId);
-        }   
-        
-        // Key Id used (required) by the recipient to do a lot of stuff
-        if( keyId != null){
-        	pbuilder.setSenderKID(keyId);
-        }
-        
-        if( recipKeyId != null){
-        	pbuilder.setRecipKID(recipKeyId);
-        }
-        
-        return pbuilder;
-      }
+		SubjectKeyIdentifier[] skiArr = new SubjectKeyIdentifier[2];
+
+		JcaX509ExtensionUtils util = new JcaX509ExtensionUtils();
+
+		SubjectKeyIdentifier skiCalculated = util.createSubjectKeyIdentifier(x509Cert.getPublicKey());
+		skiArr[0] = skiCalculated;
+
+		SubjectKeyIdentifier skiTruncated = util.createTruncatedSubjectKeyIdentifier(x509Cert.getPublicKey());
+		skiArr[1] = skiTruncated;
+
+		return (skiArr);
+	}
+
+	public String getSHA256DigestAsString(byte[] bInArr) throws NoSuchAlgorithmException {
+		return Base64.toBase64String(getSHA256Digest(bInArr));
+	}
+
+	public byte[] getSHA256Digest(byte[] bInArr) throws NoSuchAlgorithmException {
+
+		MessageDigest md = MessageDigest.getInstance("SHA-256");
+
+		md.update(bInArr);
+		return md.digest();
+	}
+
+	/* ######################################################################
+	 *
+	 * CMP Section
+	 *
+	 * ######################################################################
+	 */
+	public ProtectedPKIMessageBuilder getPKIBuilder(final X500Name recipientDN, final X500Name senderDN) {
+
+		long millis = System.currentTimeMillis();
+
+		// senderNonce
+		byte[] senderNonce = ("nonce" + millis).getBytes();
+		// TransactionId
+		byte[] transactionId = ("transactionId" + millis).getBytes();
+		byte[] keyId = ("keyId" + millis).getBytes();
+
+		return getPKIBuilder(recipientDN, senderDN,
+				senderNonce,
+				null,
+				transactionId,
+				keyId,
+				null);
+	}
+
+	/**
+	 *
+	 * @param recipientDN the recipient of the message
+	 * @param senderDN    the sender of the message
+	 * @param pkiHeader   the message header
+	 * @return a builder for a ProtectedPKIMessage
+	 */
+	public ProtectedPKIMessageBuilder getPKIResponseBuilder(final X500Name recipientDN, final X500Name senderDN, final PKIHeader pkiHeader) {
+
+		byte[] senderNonce = null;
+		if (pkiHeader.getSenderNonce() != null) {
+			senderNonce = pkiHeader.getSenderNonce().getOctets();
+		}
+
+		byte[] transactionId = null;
+		if (pkiHeader.getTransactionID() != null) {
+			transactionId = pkiHeader.getTransactionID().getOctets();
+		}
+
+		byte[] keyId = null;
+		if (pkiHeader.getRecipKID() != null) {
+			keyId = pkiHeader.getRecipKID().getOctets();
+		}
+
+		return getPKIBuilder(recipientDN, senderDN,
+				null,
+				senderNonce,
+				transactionId,
+				null,
+				keyId);
+	}
+
+	public ProtectedPKIMessageBuilder getPKIBuilder(final X500Name recipientDN, final X500Name senderDN,
+													final byte[] senderNonce,
+													final byte[] recipNonce,
+													final byte[] transactionId,
+													final byte[] keyId,
+													final byte[] recipKeyId) {
+
+		// Message protection and final message
+		GeneralName sender = new GeneralName(senderDN);
+		GeneralName recipient = new GeneralName(recipientDN);
+		ProtectedPKIMessageBuilder pbuilder = new ProtectedPKIMessageBuilder(sender, recipient);
+		pbuilder.setMessageTime(new Date());
+
+		if (senderNonce != null) {
+			// senderNonce
+			pbuilder.setSenderNonce(senderNonce);
+		}
+
+		if (recipNonce != null) {
+			// recipNonce
+			pbuilder.setRecipNonce(recipNonce);
+		}
+
+		if (transactionId != null) {
+			pbuilder.setTransactionID(transactionId);
+		}
+
+		// Key Id used (required) by the recipient to do a lot of stuff
+		if (keyId != null) {
+			pbuilder.setSenderKID(keyId);
+		}
+
+		if (recipKeyId != null) {
+			pbuilder.setRecipKID(recipKeyId);
+		}
+
+		return pbuilder;
+	}
 
 	/**
 	 * build a PKMACBuilder
-	 * @throws CRMFException creation of the calculator failed
+	 *
 	 * @return the PKMACBuilder object withdefault algorithms
+	 * @throws CRMFException creation of the calculator failed
 	 */
 	public PKMACBuilder getMacCalculatorBuilder() throws CRMFException {
 
 		JcePKMACValuesCalculator jcePkmacCalc = new JcePKMACValuesCalculator();
 		final AlgorithmIdentifier digAlg = new AlgorithmIdentifier(new ASN1ObjectIdentifier("2.16.840.1.101.3.4.2.1")); // SHA256
 		final AlgorithmIdentifier macAlg = new AlgorithmIdentifier(new ASN1ObjectIdentifier("1.2.840.113549.2.9")); // HMAC/SHA256
-		LOGGER.debug("instantiating MacCalculatorBuilder for : {} ( {}", digAlg, macAlg );
+		LOGGER.debug("instantiating MacCalculatorBuilder for : {} ( {}", digAlg, macAlg);
 		jcePkmacCalc.setup(digAlg, macAlg);
 		return new PKMACBuilder(jcePkmacCalc);
 	}
 
 	/**
 	 * build a HMAC  calculator from a given secret
+	 *
 	 * @param hmacSecret the given secret for this connection
 	 * @return the HMACCalculator object
 	 * @throws CRMFException creation of the calculator failed
@@ -970,7 +1001,7 @@ public class CryptoUtil {
 
 	/**
 	 * @deprecated
-	 * 
+	 *
 	 */
 	public X509Certificate buildSelfsignedCertificate(
 			final X500Name issuer, final KeyPair keyPair)
@@ -980,7 +1011,7 @@ public class CryptoUtil {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param alias
 	 * @param hmacSecret
 	 * @param requestBytes
@@ -994,19 +1025,19 @@ public class CryptoUtil {
 	 * @throws CMPException
 	 */
 	public byte[] handleCMPRequest(final String alias, String hmacSecret,
-			final byte[] requestBytes,
-			java.security.cert.Certificate issuingCertificate, X500Name issuer,
-			KeyPair keyPair) throws IOException, GeneralSecurityException,
+								   final byte[] requestBytes,
+								   java.security.cert.Certificate issuingCertificate, X500Name issuer,
+								   KeyPair keyPair) throws IOException, GeneralSecurityException,
 			CRMFException, CMPException {
 
-		if( LOGGER.isDebugEnabled()){
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("incoming CMP request: " + Base64.toBase64String(requestBytes));
 		}
-		
+
 		final ASN1Primitive derObject = getDERObject(requestBytes);
 		final PKIMessage pkiMessage = PKIMessage.getInstance(derObject);
 		if (pkiMessage == null) {
-			throw new GeneralSecurityException( "No CMP message could be parsed from received Der object.");
+			throw new GeneralSecurityException("No CMP message could be parsed from received Der object.");
 		}
 
 		printPKIMessageInfo(pkiMessage);
@@ -1016,57 +1047,57 @@ public class CryptoUtil {
 		int type = requestBody.getType();
 
 		switch (type) {
-		case PKIBody.TYPE_INIT_REQ:
-		case PKIBody.TYPE_CERT_REQ:
-			LOGGER.debug("incoming CMP certificate request");
+			case PKIBody.TYPE_INIT_REQ:
+			case PKIBody.TYPE_CERT_REQ:
+				LOGGER.debug("incoming CMP certificate request");
 
-			CertReqMessages certReqMsgs = (CertReqMessages) requestBody.getContent();
-			CertReqMsg[] certReqMsgArr = certReqMsgs.toCertReqMsgArray();
+				CertReqMessages certReqMsgs = (CertReqMessages) requestBody.getContent();
+				CertReqMsg[] certReqMsgArr = certReqMsgs.toCertReqMsgArray();
 
-			if ("fail".equals(alias)) {
-				return buildErrorResponse(pkiMessage, hmacSecret, issuer);
-			} else {
-				return buildCertificateResponse(pkiMessage, certReqMsgArr,
-						hmacSecret, issuingCertificate, issuer, keyPair);
-			}
-			
-		case PKIBody.TYPE_REVOCATION_REQ:
-			LOGGER.debug("incoming CMP revocation request");
-			return buildRevocationResponse(pkiMessage, hmacSecret, issuer);
-			
-		case PKIBody.TYPE_GEN_MSG:
-			LOGGER.debug("incoming CMP general message");
-			return this.buildErrorResponse(pkiMessage, hmacSecret, issuer);
-			
-		default:
-			throw new CMPException("unexpected request type '"
-					+ requestBody.getType() + "'");
+				if ("fail".equals(alias)) {
+					return buildErrorResponse(pkiMessage, hmacSecret, issuer);
+				} else {
+					return buildCertificateResponse(pkiMessage, certReqMsgArr,
+							hmacSecret, issuingCertificate, issuer, keyPair);
+				}
+
+			case PKIBody.TYPE_REVOCATION_REQ:
+				LOGGER.debug("incoming CMP revocation request");
+				return buildRevocationResponse(pkiMessage, hmacSecret, issuer);
+
+			case PKIBody.TYPE_GEN_MSG:
+				LOGGER.debug("incoming CMP general message");
+				return this.buildErrorResponse(pkiMessage, hmacSecret, issuer);
+
+			default:
+				throw new CMPException("unexpected request type '"
+						+ requestBody.getType() + "'");
 		}
 
 	}
 
-  /**
-   * 
-   * @param requestBytes
-   * @return
-   * @throws IOException
-   * @throws GeneralSecurityException
-   */
-  PKIBody readPKIBodyFromRequest( final byte[] requestBytes ) 
-    throws IOException,
-		  GeneralSecurityException {
+	/**
+	 *
+	 * @param requestBytes
+	 * @return
+	 * @throws IOException
+	 * @throws GeneralSecurityException
+	 */
+	PKIBody readPKIBodyFromRequest(final byte[] requestBytes)
+			throws IOException,
+			GeneralSecurityException {
 
-	  final ASN1Primitive derObject = getDERObject(requestBytes);
+		final ASN1Primitive derObject = getDERObject(requestBytes);
 
-	  final PKIMessage pkiMessage = PKIMessage.getInstance(derObject);
-	  if ( pkiMessage == null ) {
-		throw new GeneralSecurityException("No CMP message could be parsed from received Der object.");
-	  }
+		final PKIMessage pkiMessage = PKIMessage.getInstance(derObject);
+		if (pkiMessage == null) {
+			throw new GeneralSecurityException("No CMP message could be parsed from received Der object.");
+		}
 
-	  printPKIMessageInfo(pkiMessage);
+		printPKIMessageInfo(pkiMessage);
 
-	  return pkiMessage.getBody();
-}
+		return pkiMessage.getBody();
+	}
 
 
 	private void printPKIMessageInfo(final PKIMessage pkiMessage) {
@@ -1074,7 +1105,7 @@ public class CryptoUtil {
 		final PKIHeader header = pkiMessage.getHeader();
 		final PKIBody body = pkiMessage.getBody();
 
-		if( LOGGER.isDebugEnabled()) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Received CMP message with pvno=" + header.getPvno() + ", sender="
 					+ header.getSender().toString() + ", recipient=" + header.getRecipient().toString());
 
@@ -1088,7 +1119,7 @@ public class CryptoUtil {
 		final PKIHeader header = pkiMessage.getHeader();
 		final PKIBody body = pkiMessage.getBody();
 
-		if( LOGGER.isDebugEnabled()) {
+		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Received " + (pkiMessage.hasProtection() ? " protected " : "") + "CMP message with pvno=" + header.getPvno() + ", sender="
 					+ header.getSender().toString() + ", recipient=" + header.getRecipient().toString());
 
@@ -1098,12 +1129,12 @@ public class CryptoUtil {
 	}
 
 	/**
-   * 
-   * @param requestBytes
-   * @return
-   * @throws IOException
-   * @throws GeneralSecurityException
-   */
+	 *
+	 * @param requestBytes
+	 * @return
+	 * @throws IOException
+	 * @throws GeneralSecurityException
+	 */
 	PKIMessage readPKIMessageFromRequest(final byte[] requestBytes)
 			throws IOException,
 			GeneralSecurityException {
@@ -1118,113 +1149,113 @@ public class CryptoUtil {
 
 		return pkiMessage;
 	}
-  
-    /**
-     * 
-     * @param pkiMessageIn 
-     * @param certReqMsgArr
-     * @param hmacSecret
-     * @param issuingCertificate
-     * @param issuer
-     * @param keyPair
-     * @return
-     * @throws IOException
-     * @throws CRMFException
-     * @throws CMPException
-     * @throws GeneralSecurityException
-     */
-  public byte[] buildCertificateResponse( 
-      PKIMessage pkiMessageIn, CertReqMsg[] certReqMsgArr,
-      final String hmacSecret, java.security.cert.Certificate issuingCertificate, X500Name issuer, KeyPair keyPair) 
-          throws IOException, CRMFException,
-          CMPException, GeneralSecurityException {
 
-    CMPCertificate[] caPubs = new CMPCertificate[1];    
-    caPubs[0] = new CMPCertificate( org.bouncycastle.asn1.x509.Certificate.getInstance(getDERObject(issuingCertificate.getEncoded())));
-    
+	/**
+	 *
+	 * @param pkiMessageIn
+	 * @param certReqMsgArr
+	 * @param hmacSecret
+	 * @param issuingCertificate
+	 * @param issuer
+	 * @param keyPair
+	 * @return
+	 * @throws IOException
+	 * @throws CRMFException
+	 * @throws CMPException
+	 * @throws GeneralSecurityException
+	 */
+	public byte[] buildCertificateResponse(
+			PKIMessage pkiMessageIn, CertReqMsg[] certReqMsgArr,
+			final String hmacSecret, java.security.cert.Certificate issuingCertificate, X500Name issuer, KeyPair keyPair)
+			throws IOException, CRMFException,
+			CMPException, GeneralSecurityException {
 
-    CertReqMsg certReqMsg = certReqMsgArr[0];
-    CertRequest certReq = certReqMsg.getCertReq();
-    CertTemplate certTemplate = certReq.getCertTemplate();
-    
-    
-    AttributeTypeAndValue[] atavArr = certReqMsg.getRegInfo();
-    
-    if (atavArr != null) {
-      for (AttributeTypeAndValue atav : atavArr) {
-    	  if( LOGGER.isDebugEnabled()){
-    		  	LOGGER.debug("certificate request AttributeTypeAndValue: "
-    		  		+ atav.getType().getId() + " -> "
-    		  		+ atav.toASN1Primitive());
-    	  }
-      }
-    }
+		CMPCertificate[] caPubs = new CMPCertificate[1];
+		caPubs[0] = new CMPCertificate(org.bouncycastle.asn1.x509.Certificate.getInstance(getDERObject(issuingCertificate.getEncoded())));
+
+
+		CertReqMsg certReqMsg = certReqMsgArr[0];
+		CertRequest certReq = certReqMsg.getCertReq();
+		CertTemplate certTemplate = certReq.getCertTemplate();
+
+
+		AttributeTypeAndValue[] atavArr = certReqMsg.getRegInfo();
+
+		if (atavArr != null) {
+			for (AttributeTypeAndValue atav : atavArr) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("certificate request AttributeTypeAndValue: "
+							+ atav.getType().getId() + " -> "
+							+ atav.toASN1Primitive());
+				}
+			}
+		}
 
 //    X500Name subject = new X500Name("CN=test cert " + System.currentTimeMillis() + ", O=trustable Ltd, C=DE");
 
-    X509Certificate issuedCertificate = issueCertificate(issuer, keyPair, 
-    		certTemplate.getSubject(), 
-    		certTemplate.getPublicKey().getEncoded(),
-    		Calendar.YEAR, 1);
-
-    
-    CMPCertificate cmpCert = new CMPCertificate( org.bouncycastle.asn1.x509.Certificate.getInstance(getDERObject(issuedCertificate.getEncoded())));
-
-    CertifiedKeyPair certifiedKeyPair = new CertifiedKeyPair(new CertOrEncCert(cmpCert));
-    ASN1OctetString rspInfo = null;
-    
-    CertResponse certResponse = new CertResponse( certReq.getCertReqId(),
-        new PKIStatusInfo(PKIStatus.granted),
-                 certifiedKeyPair,
-                 rspInfo);
-    
-    CertResponse[] certResponseArr = new CertResponse[1];
-    certResponseArr[0] = certResponse;
-    
-    CertRepMessage certRepMessage = new CertRepMessage(caPubs, certResponseArr);
-    
-    // get a builder
-	ProtectedPKIMessageBuilder pbuilder = getPKIResponseBuilder(issuer, certTemplate.getSubject(), pkiMessageIn.getHeader());
-
-    // create the body
-    PKIBody pkiBody = new PKIBody(PKIBody.TYPE_CERT_REP, certRepMessage); // certificate response
-    pbuilder.setBody(pkiBody);
-    
-    X509CertificateHolder certHolder = new X509CertificateHolder(caPubs[0].getX509v3PKCert());
-    pbuilder.addCMPCertificate(certHolder);
-    
-    // get the MacCalculator
-    MacCalculator macCalculator = getMacCalculator(hmacSecret);
-    ProtectedPKIMessage message = pbuilder.build(macCalculator);
-    
-    PKIMessage pkiMessage = message.toASN1Structure();
-
-    return pkiMessage.getEncoded();
-  }
+		X509Certificate issuedCertificate = issueCertificate(issuer, keyPair,
+				certTemplate.getSubject(),
+				certTemplate.getPublicKey().getEncoded(),
+				Calendar.YEAR, 1);
 
 
-    /**
-     *
-     * @param issuer
-     * @param issuerKeyPair
-     * @param subject
-     * @param issuerPKByteArr
-     * @param validityPeriodType
-     * @param validityPeriod
-     * @return
-     * @throws NoSuchAlgorithmException
-     * @throws CertificateException
-     * @throws IOException
-     */
+		CMPCertificate cmpCert = new CMPCertificate(org.bouncycastle.asn1.x509.Certificate.getInstance(getDERObject(issuedCertificate.getEncoded())));
+
+		CertifiedKeyPair certifiedKeyPair = new CertifiedKeyPair(new CertOrEncCert(cmpCert));
+		ASN1OctetString rspInfo = null;
+
+		CertResponse certResponse = new CertResponse(certReq.getCertReqId(),
+				new PKIStatusInfo(PKIStatus.granted),
+				certifiedKeyPair,
+				rspInfo);
+
+		CertResponse[] certResponseArr = new CertResponse[1];
+		certResponseArr[0] = certResponse;
+
+		CertRepMessage certRepMessage = new CertRepMessage(caPubs, certResponseArr);
+
+		// get a builder
+		ProtectedPKIMessageBuilder pbuilder = getPKIResponseBuilder(issuer, certTemplate.getSubject(), pkiMessageIn.getHeader());
+
+		// create the body
+		PKIBody pkiBody = new PKIBody(PKIBody.TYPE_CERT_REP, certRepMessage); // certificate response
+		pbuilder.setBody(pkiBody);
+
+		X509CertificateHolder certHolder = new X509CertificateHolder(caPubs[0].getX509v3PKCert());
+		pbuilder.addCMPCertificate(certHolder);
+
+		// get the MacCalculator
+		MacCalculator macCalculator = getMacCalculator(hmacSecret);
+		ProtectedPKIMessage message = pbuilder.build(macCalculator);
+
+		PKIMessage pkiMessage = message.toASN1Structure();
+
+		return pkiMessage.getEncoded();
+	}
+
+
+	/**
+	 *
+	 * @param issuer
+	 * @param issuerKeyPair
+	 * @param subject
+	 * @param issuerPKByteArr
+	 * @param validityPeriodType
+	 * @param validityPeriod
+	 * @return
+	 * @throws NoSuchAlgorithmException
+	 * @throws CertificateException
+	 * @throws IOException
+	 */
 	public X509Certificate issueCertificate(X500Name issuer, KeyPair issuerKeyPair, final X500Name subject, final byte[] issuerPKByteArr, int validityPeriodType, int validityPeriod)
 			throws NoSuchAlgorithmException, CertificateException, IOException {
-		
+
 		return issueCertificate(issuer, issuerKeyPair, subject, SubjectPublicKeyInfo.getInstance(issuerPKByteArr), validityPeriodType, validityPeriod, null, null, PKILevel.END_ENTITY);
 
 	}
 
 	/**
-	 * 
+	 *
 	 * @param issuer
 	 * @param issuerKeyPair
 	 * @param subject
@@ -1239,7 +1270,7 @@ public class CryptoUtil {
 	 */
 	public X509Certificate issueCertificate(X500Name issuer, KeyPair issuerKeyPair, final X500Name subject, final byte[] issuerPKByteArr, int validityPeriodType, int validityPeriod, PKILevel pkiLevel)
 			throws NoSuchAlgorithmException, CertificateException, IOException {
-		
+
 		return issueCertificate(issuer, issuerKeyPair, subject, SubjectPublicKeyInfo.getInstance(issuerPKByteArr), validityPeriodType, validityPeriod, null, null, pkiLevel);
 
 	}
@@ -1267,7 +1298,6 @@ public class CryptoUtil {
 
 		return issueCertificate(issuer, issuerKeyPair, subject, spkInfo, validityPeriodType, validityPeriod, null, null, pkiLevel);
 	}
-
 	/**
 	 *
 	 * @param issuer
@@ -1294,7 +1324,46 @@ public class CryptoUtil {
 											List<Map<String, Object>> extensions,
 											PKILevel pkiLevel)
 			throws NoSuchAlgorithmException, CertificateException, IOException {
-		
+
+		return issueCertificate(issuer,
+				issuerKeyPair,
+		subject,
+		spkInfo,
+		validityPeriodType,
+		validityPeriod,
+		subjectAltNames,
+		extensions,
+		pkiLevel,
+				new JCESigner(issuerKeyPair.getPrivate()));
+	}
+	/**
+	 *
+	 * @param issuer
+	 * @param issuerKeyPair
+	 * @param subject
+	 * @param spkInfo
+	 * @param validityPeriodType
+	 * @param validityPeriod
+	 * @param subjectAltNames
+	 * @param extensions
+	 * @param pkiLevel
+	 * @return
+	 * @throws NoSuchAlgorithmException X509 extension problem
+	 * @throws CertificateException
+	 * @throws IOException
+	 */
+	public X509Certificate issueCertificate(X500Name issuer,
+											KeyPair issuerKeyPair,
+											final X500Name subject,
+											SubjectPublicKeyInfo spkInfo,
+											int validityPeriodType,
+											int validityPeriod,
+											GeneralNames subjectAltNames,
+											List<Map<String, Object>> extensions,
+											PKILevel pkiLevel,
+											ContentSigner contentSigner)
+			throws NoSuchAlgorithmException, CertificateException, IOException {
+
 		Date dateOfIssuing = new Date();              // time from which certificate is valid
 		Calendar expiryCal = Calendar.getInstance();
 		expiryCal.add(validityPeriodType, validityPeriod);             // time after which certificate is not valid
@@ -1324,7 +1393,7 @@ public class CryptoUtil {
 		
 		certBuilder.addExtension(Extension.keyUsage, true, usage);
 
-		if ((extensions != null) && (extensions.size() > 0)) {
+		if ((extensions != null) && (!extensions.isEmpty())) {
 			Extensions parsedExts;
 			try {
 				parsedExts = ExtensionsUtils.getExtensionsObjFromMap(extensions);
@@ -1348,7 +1417,7 @@ public class CryptoUtil {
 			certBuilder.addExtension(Extension.authorityKeyIdentifier, false, x509ExtensionUtils.createAuthorityKeyIdentifier(issuerKeyPair.getPublic()));
 		}
 
-		byte[] certBytes = certBuilder.build(new JCESigner(issuerKeyPair.getPrivate())).getEncoded();
+		byte[] certBytes = certBuilder.build(contentSigner).getEncoded();
 		
 		CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
 		return (X509Certificate)certificateFactory.generateCertificate(new ByteArrayInputStream(certBytes));
